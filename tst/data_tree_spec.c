@@ -217,15 +217,74 @@ describe(dtree_from_json) {
     expect(dtree->root->array.nodes[0].object.size to be_zero);
   }
 
+  it("can process an object containing an empty array") {
+    dtree = dtree_from_json(S("{\"test\":[]}"));
+    expect(dtree to not be_null);
+    expect(dtree->root to not be_null);
+    expect(dtree->root->type, == , DN_OBJECT);
+    expect(dtree->root->object.size, == , 1);
+    expect(dtree->root->object.children[0].type, == , DN_ARRAY);
+    expect(dtree->root->object.children[0].array.size, == , 0);
+  }
+
+  it("can process an object containing an empty array with another member") {
+    dtree = dtree_from_json(S("{\"test\":[],\"second\":5}"));
+    expect(dtree to not be_null);
+    expect(dtree->root to not be_null);
+    expect(dtree->root->type, == , DN_OBJECT);
+    expect(dtree->root->object.size, == , 2);
+    dnode_member_t* children = dtree->root->object.children;
+    expect(slice_eq to be_true given(children[0].name, S("test")));
+    expect(children[0].type, == , DN_ARRAY);
+    expect(dtree->root->object.children[0].array.size, == , 0);
+    //expect(dtree->root->object.children[0].name to match("test"));
+    expect(slice_eq to be_true given(children[1].name, S("second")));
+    expect(children[1].type, == , DN_INT);
+    expect(children[1].value_int, == , 5);
+  }
+
+  it("can process an object with array containing basic elements") {
+    int64_t ints[3] = { 1, 2, 3 };
+    dtree = dtree_from_json(S("{\"test\":[1, 2, 3]}"));
+    expect(dtree to not be_null);
+    expect(dtree->root to not be_null);
+    expect(dtree->root->type, == , DN_OBJECT);
+    expect(dtree->root->object.size, == , 1);
+    dnode_member_t* children = dtree->root->object.children;
+    expect(slice_eq to be_true given(children[0].name, S("test")));
+    expect(children[0].type, == , DN_ARRAY);
+    expect(children[0].array.elem_type, == , DN_INT);
+    expect(children[0].array.size, == , 3);
+    expect(ints to all_be( == , children[0].array.ints[n]));
+  }
+
+  it("can process an object with filled array and following elements") {
+    int64_t ints[3] = { 1, 2, 3 };
+    dtree = dtree_from_json(S("{\"test\" : [ 1, 2, 3 ], \"second\": 4}"));
+    expect(dtree to not be_null);
+    expect(dtree->root to not be_null);
+    expect(dtree->root->type, == , DN_OBJECT);
+    expect(dtree->root->object.size, == , 2);
+    dnode_member_t* children = dtree->root->object.children;
+    expect(slice_eq to be_true given(children[0].name, S("test")));
+    expect(children[0].type, == , DN_ARRAY);
+    expect(children[0].array.elem_type, == , DN_INT);
+    expect(children[0].array.size, == , 3);
+    expect(ints to all_be(== , children[0].array.ints[n]));
+    expect(slice_eq to be_true given(children[1].name, S("second")));
+    expect(children[1].type, == , DN_INT);
+    expect(children[1].value_int, == , 4);
+  }
+
   it("can process an array of ints") {
+    int64_t ints[] = { 1, 2, 3, 4, 5 };
     dtree = dtree_from_json(S("[1, 2, 3, 4, 5]"));
     expect(dtree to not be_null);
     expect(dtree->root to not be_null);
     expect(dtree->root->type, == , DN_ARRAY);
     expect(dtree->root->array.size, == , 5);
     expect(dtree->root->array.elem_type, == , DN_INT);
-    expect(c_array(dtree->root->array.ints, 5, int64_t)
-      to all_be( == , ((int64_t[]) { 1, 2, 3, 4, 5 }) [n] ));
+    expect(ints to all_be( == , dtree->root->array.ints[n]));
   }
 
   it("re-uses the memory of duplicate string values") {

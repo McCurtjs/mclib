@@ -287,6 +287,8 @@ typedef vec4 color4;
 I vec2i   v2i(int x, int y);
 I bool    i2eq(vec2i a, vec2i b);
 I float   i2aspect(vec2i v);
+  float   i2mag(vec2i v);
+  float   i2dist(vec2i a, vec2i b);
   vec2i   i2zcurve(size_t i);
   size_t  i2zindex(vec2i v);
 I vec2i   i2neg(vec2i v);

@@ -451,10 +451,12 @@ static char _json_parse_obj(
   Array_dmemb members = arr_dmemb_new();
 
   char delimiter;
+  res_token_t t;
+  res_token_t k;
 
   loop {
     // object either finds a member (starting with a quote), or ends
-    res_token_t t = slice_token_char(json, S("\"}"), i);
+    t = slice_token_char(json, S("\"}"), i);
 
     // invalid case (unexpected EOF)
     if (!t.delimiter.size) goto error_eof;
@@ -473,13 +475,13 @@ static char _json_parse_obj(
     delimiter = _json_parse_string(tree, json, i, &member->name);
     if (delimiter != '"') goto error_eof_in_member_name;
 
-    t = slice_token_char(json, S(":"), i);
+    k = slice_token_char(json, S(":"), i);
 
     // garbage found between member name and colon
-    if (!slice_is_empty(t.token)) goto error_invalid_name_separator;
+    if (!slice_is_empty(k.token)) goto error_invalid_name_separator;
 
     // hit EOF after reading member name but before colon
-    if (!t.delimiter.size) goto error_eof_after_member_name;
+    if (!k.delimiter.size) goto error_eof_after_member_name;
 
     delimiter = _json_parse_node(tree, json, i, &member->node);
 
@@ -615,7 +617,7 @@ static char _json_parse_array(
 
     if (!delimiter) goto error_in_subparsing;
 
-    // add node here if successcully read, errors later should include as much
+    // add node here if successfully read, errors later should include as much
     //    as was read successfully
     arr_dnode_push_back(children, node);
 
@@ -693,9 +695,6 @@ static char _json_parse_node(
     default:
       bool success = _json_parse_value(t.token, node);
       if (!success) goto error_parsing_value;
-
-      // 
-      if (delimiter == '}' || delimiter == ']') --*i;
       return delimiter;
   }
 
