@@ -65,7 +65,7 @@
 //  \------------ key/value pairs <--contains-- [ object ]
 //
 
-typedef enum {
+typedef enum dnode_type_t {
   DN_NULL,
   DN_OBJECT,
   DN_ARRAY,
@@ -85,7 +85,7 @@ typedef enum {
   DN_ARRAY_ELEM_MIXED
 } dnode_type_t;
 
-typedef enum {
+typedef enum dnode_output_opts_t {
   OPT_DEFAULT = 0x00,
   OPT_SPACING = 0x01
 } dnode_output_opts_t;
@@ -143,13 +143,13 @@ typedef struct dview_member_t {
 } dview_member_t;
 
 typedef struct dview_value_t {
-  dnode_type_t          CONST type;
+  dnode_type_t                type;
   union {
-    DataView            CONST node;
-    CONST bool*         CONST value_bool;
-    CONST int64_t*      CONST value_int;
-    CONST double*       CONST value_float;
-    CONST slice_t*      CONST value_str;
+    DataView                  node;
+    CONST bool*               value_bool;
+    CONST int64_t*            value_int;
+    CONST double*             value_float;
+    CONST slice_t*            value_str;
   };
 } dview_value_t;
 
@@ -167,10 +167,6 @@ bool dview_read_long(DataView, slice_t path, int64_t* out);
 bool dview_read_float(DataView, slice_t path, float* out);
 bool dview_read_double(DataView, slice_t path, double* out);
 bool dview_read_slice(DataView, slice_t path, slice_t* out);
-
-static inline bool dview_contains(DataView node, slice_t path) {
-  return dview_read_value(node, path, NULL);
-}
 
 static inline const bool* dview_ref_bool(DataView node, slice_t path) {
   dview_value_t value;
@@ -272,12 +268,6 @@ static inline slice_t dview_get_or_default_str(
   return def;
 }
 
-static inline dnode_type_t dview_get_type(DataView node, slice_t path) {
-  dview_value_t value;
-  if (!dview_read_value(node, path, &value)) return DN_NULL;
-  return value.type;
-}
-
 static inline bool dview_get_bool(DataView node, slice_t path) {
   return dview_get_or_default_bool(node, path, false);
 }
@@ -302,6 +292,30 @@ static inline slice_t dview_get_str(DataView node, slice_t path) {
   return dview_get_or_default_str(node, path, slice_empty);
 }
 
+static inline dnode_type_t dview_get_type(DataView node, slice_t path) {
+  dview_value_t value;
+  if (!dview_read_value(node, path, &value)) return DN_NULL;
+  return value.type;
+}
+
+static inline index_t dview_get_array_size(DataView node, slice_t path) {
+  dview_value_t value;
+  if (!dview_read_value(node, path, &value)) return 0;
+  if (value.type != DN_ARRAY) return 0;
+  return value.node->array.size;
+}
+
+static inline index_t dview_get_member_count(DataView node, slice_t path) {
+  dview_value_t value;
+  if (!dview_read_value(node, path, &value)) return 0;
+  if (value.type != DN_OBJECT) return 0;
+  return value.node->object.size;
+}
+
+static inline bool dview_contains(DataView node, slice_t path) {
+  return dview_read_value(node, path, NULL);
+}
+
 static inline String dview_to_json(DataView data) {
   return dview_to_json_opts(data, OPT_DEFAULT);
 }
@@ -318,7 +332,7 @@ static inline String dview_to_dtn(DataView data) {
             bool*:          dview_read_bool,                                  \
             int64_t*:       dview_read_int,                                   \
             double*:        dview_read_float,                                 \
-            slice_t*:       dview_read_slice,                                 \
+            slice_t*:       dview_read_slice                                  \
           )((DNODE), (PATH), (OUT))                                           //
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -330,7 +344,7 @@ static inline String dview_to_dtn(DataView data) {
             int64_t:        dview_get_or_default_long,                        \
             float:          dview_get_or_default_float,                       \
             double:         dview_get_or_default_double,                      \
-            slice_t:        dview_get_or_default_str,                         \
+            slice_t:        dview_get_or_default_str                          \
           )((DNODE), (PATH), (DEFAULT_VALUE))                                 //
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -164,13 +164,13 @@ typedef struct dnode_member_t {
 
 // Return type that can give back pointers to values in the structure.
 typedef struct dnode_value_t {
-  dnode_type_t        CONST type;
+  dnode_type_t                  type;
   union {
-    DataNode          CONST node;
-    bool*                   value_bool;
-    int64_t*                value_int;
-    double*                 value_float;
-    slice_t*                value_str;
+    DataNode                    node;
+    bool*                       value_bool;
+    int64_t*                    value_int;
+    double*                     value_float;
+    slice_t*                    value_str;
   };
 } dnode_value_t;
 
@@ -210,10 +210,6 @@ static inline bool dnode_read_slice(DataNode node, slice_t path, slice_t* out) {
   return dview_read_slice(&node->view, path, out);
 }
 
-static inline bool dnode_contains(DataNode node, slice_t path) {
-  return dview_contains(&node->view, path);
-}
-
 static inline bool* dnode_ref_bool(DataNode node, slice_t path) {
   return (bool*)dview_ref_bool(&node->view, path);
 }
@@ -240,10 +236,6 @@ static inline DataNode dnode_ref_array(DataNode node, slice_t path) {
 
 static inline DataNode dnode_ref_node(DataNode node, slice_t path) {
   return (DataNode)dview_ref_node(&node->view, path);
-}
-
-static inline dnode_type_t dnode_get_type(DataNode node, slice_t path) {
-  return dview_get_type(&node->view, path);
 }
 
 static inline bool dnode_get_or_default_bool(
@@ -304,6 +296,22 @@ static inline double dnode_get_double(DataNode node, slice_t path) {
 
 static inline slice_t dnode_get_str(DataNode node, slice_t path) {
   return dnode_get_or_default_str(node, path, slice_empty);
+}
+
+static inline dnode_type_t dnode_get_type(DataNode node, slice_t path) {
+  return dview_get_type(&node->view, path);
+}
+
+static inline index_t dnode_get_array_size(DataNode node, slice_t path) {
+  return dview_get_array_size(&node->view, path);
+}
+
+static inline index_t dnode_get_member_count(DataNode node, slice_t path) {
+  return dview_get_member_count(&node->view, path);
+}
+
+static inline bool dnode_contains(DataNode node, slice_t path) {
+  return dview_contains(&node->view, path);
 }
 
 static inline String dnode_to_json_opts(

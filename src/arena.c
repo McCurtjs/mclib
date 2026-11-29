@@ -132,7 +132,7 @@ void arena_clear(Arena a_in) {
   }
 
   // smallest allowed allocation is the regular page size
-  total_bytes = MAX(total_bytes, PAGE_SIZE);
+  total_bytes = MAX(total_bytes, (index_t)PAGE_SIZE);
 
   if (total_bytes != page->size) {
     free(page);

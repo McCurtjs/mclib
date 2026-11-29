@@ -662,7 +662,7 @@ static char _json_parse_node(
       if (!slice_is_empty(t.token)) goto error_before_obj;
       delimiter = _json_parse_obj(tree, json, i, node);
       if (delimiter != '}') goto error_in_subparsing;
-      t = slice_token_char(json, S("}],"), i);
+      t = slice_token_char(json, delims, i);
       if (!slice_is_empty(t.token)) goto error_after_obj;
       if (!t.delimiter.size) return 0;
       return t.delimiter.begin[0];
@@ -671,7 +671,7 @@ static char _json_parse_node(
       if (!slice_is_empty(t.token)) goto error_before_arr;
       delimiter = _json_parse_array(tree, json, i, node);
       if (delimiter != ']') goto error_in_subparsing;
-      t = slice_token_char(json, S("}],"), i);
+      t = slice_token_char(json, delims, i);
       if (!slice_is_empty(t.token)) goto error_after_arr;
       if (!t.delimiter.size) return 0;
       return t.delimiter.begin[0];
@@ -682,7 +682,7 @@ static char _json_parse_node(
       delimiter = _json_parse_string(tree, json, i, &node->value_str);
       if (delimiter != '"') goto error_str_eof;
 
-      t = slice_token_char(json, S("}],"), i);
+      t = slice_token_char(json, delims, i);
       if (!slice_is_empty(t.token)) goto error_after_str;
 
       if (t.delimiter.size) return t.delimiter.begin[0];

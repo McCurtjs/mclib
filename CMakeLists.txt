@@ -7,6 +7,7 @@ target_include_directories(McLib PUBLIC include)
 target_sources(McLib PRIVATE
   src/arena.c
   src/array.c
+  src/comparers.c
   src/data_node.c
   src/data_tree.c
   src/data_view.c
@@ -55,6 +56,13 @@ target_sources(McLib PRIVATE
   include/vec.h
   include/view.h
   include/view_byte.h
+  include/view_float.h
+  include/view_int32.h
+  include/view_int64.h
+  include/view_slice.h
+  include/view_vec2.h
+  include/view_vec3.h
+  include/view_vec4.h
 )
 
 # Include Murmur3 library for default hashing solution

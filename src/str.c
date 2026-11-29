@@ -167,8 +167,8 @@ static index_t _istr_args_length(_str_arg_t args[], index_t argc) {
       } break;
 
       case _str_arg_span: {
-        span_slice_t span = args[i].span;
-        for (slice_t* slice = span.begin; slice != span.end; ++slice) {
+        view_slice_t span = args[i].view;
+        for (const slice_t* slice = span.begin; slice != span.end; ++slice) {
           length += slice->size;
         }
       } break;
@@ -200,7 +200,7 @@ static index_t _istr_args_count(_str_arg_t args[], index_t argc) {
         break;
 
       case _str_arg_span:
-        count += span_slice_size(args[i].span);
+        count += view_slice_size(args[i].view);
         break;
 
       default:
@@ -221,8 +221,8 @@ static char* _istr_arg_write(char* dst, _str_arg_t* arg) {
       return dst + arg->slice.size;
 
     case _str_arg_span:
-      span_slice_t span = arg->span;
-      for (slice_t* slice = span.begin; slice != span.end; ++slice) {
+      view_slice_t span = arg->view;
+      for (const slice_t* slice = span.begin; slice != span.end; ++slice) {
         memcpy(dst, slice->begin, slice->size);
         return dst + slice->size;
       }
@@ -279,13 +279,13 @@ String istr_join(slice_t del, _str_arg_t args[], index_t count) {
         dst += del.size;
       }
     } else { // args[i].type == _str_arg_span
-      span_slice_t span = args[i].span;
+      view_slice_t span = args[i].view;
 
-      for (index_t j = 0; j < span_slice_size(span); ++j) {
+      for (index_t j = 0; j < view_slice_size(span); ++j) {
         memcpy(dst, span.begin[j].begin, span.begin[j].size);
         dst += span.begin[j].size;
 
-        if (i != count - 1 || j != span_slice_size(span) - 1) {
+        if (i != count - 1 || j != view_slice_size(span) - 1) {
           memcpy(dst, del.begin, del.size);
           dst += del.size;
         }
@@ -326,7 +326,7 @@ Array_slice istr_split(slice_t str, _str_arg_t args[], index_t count) {
           break;
 
         case _str_arg_span:
-          next = slice_token_any(str, args[i].span, &check).token;
+          next = slice_token_any(str, args[i].view, &check).token;
           break;
 
         default:
@@ -383,7 +383,7 @@ Array_slice istr_tokenize(
           break;
 
         case _str_arg_span:
-          next = slice_token_any(str, args[i].span, &check).token;
+          next = slice_token_any(str, args[i].view, &check).token;
           break;
 
         default:

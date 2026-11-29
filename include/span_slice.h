@@ -25,25 +25,16 @@
 #ifndef MCLIB_SPAN_SLICE_
 #define MCLIB_SPAN_SLICE_
 
-#include "slice.h"
+#include "view_slice.h"
 
 #define con_type slice_t
 #define con_prefix slice
 #define con_cmp_sized slice_compare_vptr
 #define con_view_type view_slice_t
-#include "view.h"
 #include "span.h"
 #undef con_type
 #undef con_prefix
 #undef con_view_type
 #undef con_cmp_sized
-
-bool            slice_contains_any(slice_t str, span_slice_t any);
-bool            slice_find_any(slice_t str, span_slice_t any, slice_t* out_s);
-bool            slice_find_last_any(slice_t s, span_slice_t a, slice_t* out_s);
-index_t         slice_index_of_any(slice_t str, span_slice_t any);
-index_t         slice_index_of_last_any(slice_t str, span_slice_t any);
-res_token_t     slice_token_any(slice_t str, span_slice_t any, index_t* pos);
-partition_slice_t slice_partition_any(slice_t str, span_slice_t delims);
 
 #endif

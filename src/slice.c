@@ -60,9 +60,9 @@ slice_t slice_from_c_str(const char* c_str) {
   };
 }
 
-static inline bool _slice_span_is_valid(span_slice_t span) {
+static inline bool _slice_view_is_valid(view_slice_t span) {
   if (span.end <= span.begin) return false;
-  slice_t* span_foreach(slice, span) {
+  const slice_t* view_foreach(slice, span) {
     if (slice->size <= 0) return false;
   }
   return true;
@@ -248,14 +248,13 @@ bool slice_contains_char(slice_t str, slice_t targets) {
 }
 
 // True if the slice contains at least one of the target strings.
-bool slice_contains_any(slice_t str, span_slice_t any) {
+bool slice_contains_any(slice_t str, view_slice_t any) {
   return slice_index_of_any(str, any) != str.size;
 }
 
 // True if the slice contains only whitespace, false otherwise.
 bool slice_is_empty(slice_t str) {
   assert(slice_is_valid(str));
-  if (str.size == 0) return true;
   for (index_t i = 0; i < str.size; ++i) {
     if (!isspace(str.begin[i])) {
       return false;
@@ -296,7 +295,7 @@ bool slice_find_char(slice_t str, slice_t targets, slice_t* opt_out_slice) {
 
 // Returns true if the string contains any of the target strings.
 // If the target is found, an optional output can be set to the found result.
-bool slice_find_any(slice_t str, span_slice_t any, slice_t* opt_out_slice) {
+bool slice_find_any(slice_t str, view_slice_t any, slice_t* opt_out_slice) {
   // inputs validated by 'token' call
   index_t pos = 0;
   res_token_t result = slice_token_any(str, any, &pos);
@@ -333,10 +332,10 @@ bool slice_find_last_char(slice_t str, slice_t targets, slice_t* out_slice) {
 
 // Returns true if the string contains any of the target slices.
 // If a target match is found, an optional output can be set to the result.
-bool slice_find_last_any(slice_t str, span_slice_t any, slice_t* out_slice) {
+bool slice_find_last_any(slice_t str, view_slice_t any, slice_t* out_slice) {
   assert(slice_is_valid(str));
-  index_t span_size = span_slice_size(any);
-  assert(_slice_span_is_valid(any));
+  index_t span_size = view_slice_size(any);
+  assert(_slice_view_is_valid(any));
   if (str.size <= 0) return false;
 
   slice_t check = str;
@@ -409,7 +408,7 @@ index_t slice_index_of_char(slice_t str, slice_t targets) {
 // Gets the index of any of the given target strings.
 //
 // \returns the index of the matching string, or str.size if not found.
-index_t slice_index_of_any(slice_t str, span_slice_t any) {
+index_t slice_index_of_any(slice_t str, view_slice_t any) {
   // input validity is checked by slice_token_any
   index_t pos = 0;
   res_token_t result = slice_token_any(str, any, &pos);
@@ -455,7 +454,7 @@ index_t slice_index_of_last_char(slice_t str, slice_t targets) {
 // Gets the last index of any of the given search strings in the span.
 //
 // \returns the index of the last matching ocurrance, or str.size if not found.
-index_t slice_index_of_last_any(slice_t str, span_slice_t any) {
+index_t slice_index_of_last_any(slice_t str, view_slice_t any) {
   // input validity is checked by 'slice_find'
   slice_t result;
   bool success = slice_find_last_any(str, any, &result);
@@ -539,11 +538,11 @@ res_token_t slice_token_char(slice_t str, slice_t delims, index_t* pos) {
 //
 // \param pos - pointer to index representing starting position of the token.
 //              Value is updated to the start of the next token.
-res_token_t slice_token_any(slice_t str, span_slice_t any, index_t* pos) {
+res_token_t slice_token_any(slice_t str, view_slice_t any, index_t* pos) {
   assert(slice_is_valid(str));
   assert(pos);
-  index_t span_size = span_slice_size(any);
-  assert(_slice_span_is_valid(any));
+  index_t span_size = view_slice_size(any);
+  assert(_slice_view_is_valid(any));
   if (str.size <= *pos) return _token_result_empty;
 
   res_token_t ret = (res_token_t) {
@@ -728,9 +727,9 @@ Array_slice slice_split_char(slice_t str, slice_t delims) {
 }
 
 // Splits a string slice into an array of slices based on a set of delimiters.
-Array_slice slice_split_any(slice_t str, span_slice_t delims) {
+Array_slice slice_split_any(slice_t str, view_slice_t delims) {
   assert(slice_is_valid(str));
-  if (!_slice_span_is_valid(delims)) return _slice_split_all_chars(str);
+  if (!_slice_view_is_valid(delims)) return _slice_split_all_chars(str);
   Array_slice ret = arr_slice_new();
 
   index_t i = 0;
@@ -786,9 +785,9 @@ Array_slice slice_tokenize_char(slice_t str, slice_t delims) {
 
 // Splits a string slice into an array of slices based on a delimiter set.
 // The resulting array includes the delimiters.
-Array_slice slice_tokenize_any(slice_t str, span_slice_t delims) {
+Array_slice slice_tokenize_any(slice_t str, view_slice_t delims) {
   assert(slice_is_valid(str));
-  if (!_slice_span_is_valid(delims)) return _slice_split_all_chars(str);
+  if (!_slice_view_is_valid(delims)) return _slice_split_all_chars(str);
 
   Array_slice ret = arr_slice_new();
 
@@ -829,7 +828,7 @@ partition_slice_t slice_partition_char(slice_t str, slice_t delims) {
 }
 
 // Partitions into a left and right based on the first match of the delimiters
-partition_slice_t slice_partition_any(slice_t str, span_slice_t delims) {
+partition_slice_t slice_partition_any(slice_t str, view_slice_t delims) {
   // string and span validity is checked in slice_token_str
   index_t pos = 0;
   res_token_t result = slice_token_any(str, delims, &pos);

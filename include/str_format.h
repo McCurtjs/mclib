@@ -53,12 +53,16 @@ static inline _str_arg_t _sarg_slice_ptr(const slice_t* r) {
   return (_str_arg_t) { .type = _str_arg_slice, .slice = *r };
 }
 
+static inline _str_arg_t _sarg_view(view_slice_t s) {
+  return (_str_arg_t) { .type = _str_arg_span, .view = s };
+}
+
 static inline _str_arg_t _sarg_span(span_slice_t s) {
-  return (_str_arg_t) { .type = _str_arg_span, .span = s };
+  return (_str_arg_t) { .type = _str_arg_span, .view = s.view };
 }
 
 static inline _str_arg_t _sarg_array(Array_slice a) {
-  return (_str_arg_t) { .type = _str_arg_span, .span = a->span };
+  return (_str_arg_t) { .type = _str_arg_span, .view = a->view };
 }
 
 static inline _str_arg_t _sarg_c_str(const char* c_str) {

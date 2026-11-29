@@ -1,0 +1,9 @@
+
+# DataTree
+- add accessor functions for dtree
+  - better than having to pass "tree->root" or "tree->view" all the time?
+- more direct accessor for arrays (get/read if array, null/false otherwise)
+- meta-accessor for the length of an array
+  - use "node.arr.length()" syntax?
+  - specific `dview_get_array_size(a, S("node.arr"))` function?
+    - return 0 when not present or have some other return value?

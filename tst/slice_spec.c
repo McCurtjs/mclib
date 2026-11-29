@@ -826,7 +826,7 @@ describe(slice_token_any) {
   slice_t delims_array[] = {
     S("=="), S("!="), S("??")
   };
-  span_slice_t delims = SPAN(delims_array);
+  view_slice_t delims = VIEW(delims_array);
   res_token_t result;
 
   it("returns an empty string when the delimiter is the start of the string") {
@@ -900,7 +900,7 @@ describe(slice_token_any) {
     expect(to_assert);
 
     it("fails when no search terms are provided") {
-      slice_token_any(slice, span_slice_cast(span_empty), &pos);
+      slice_token_any(slice, view_slice_cast(view_empty), &pos);
     }
 
     it("fails when invalid search terms are given") {
@@ -1137,7 +1137,7 @@ describe(slice_split_any) {
   slice_t delims_array[] = {
     S("=="), S("!="), S("??")
   };
-  span_slice_t delims = SPAN(delims_array);
+  view_slice_t delims = VIEW(delims_array);
   Array_slice result = NULL;
 
   it("gets all the tokens in order") {
@@ -1189,7 +1189,7 @@ describe(slice_split_any) {
   }
 
   it("splits the string into characters when an empty delimiter is given") {
-    result = slice_split_any(slice, span_slice_cast(span_empty));
+    result = slice_split_any(slice, view_slice_cast(view_empty));
     expect(result != NULL);
     expect(result->size, == , slice.size);
     slice_t* arr_foreach_index(token, i, result) {
@@ -1341,7 +1341,7 @@ describe(slice_tokenize_any) {
   slice_t delims_array[] = {
     S("=="), S("!="), S("??")
   };
-  span_slice_t delims = SPAN(delims_array);
+  view_slice_t delims = VIEW(delims_array);
   Array_slice result = NULL;
 
   it("gets all the tokens in order") {
@@ -1400,7 +1400,7 @@ describe(slice_tokenize_any) {
   }
 
   it("splits the string into characters when an empty delimiter is given") {
-    result = slice_tokenize_any(slice, span_slice_cast(span_empty));
+    result = slice_tokenize_any(slice, view_slice_cast(view_empty));
     expect(result != NULL);
     expect(result->size, == , slice.size);
     slice_t* arr_foreach_index(token, i, result) {
@@ -1540,7 +1540,7 @@ describe(slice_partition_any) {
 
   slice_t slice = S("This == is == a == slice");
   slice_t delim_array[] = { S("is"), S("=="), S("a") };
-  span_slice_t delims = SPAN(delim_array);
+  view_slice_t delims = VIEW(delim_array);
   partition_slice_t result;
 
   it("splits the string into two at the first instance of any delimiter") {
@@ -1590,7 +1590,7 @@ describe(slice_partition_any) {
 
   it("fails when given an empty delimiter span") {
     expect(to_assert);
-    slice_partition_any(slice, span_slice_cast(span_empty));
+    slice_partition_any(slice, view_slice_cast(view_empty));
   }
 
 }

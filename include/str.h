@@ -125,7 +125,7 @@ typedef struct _str_arg_t {
   _str_argtype_t type;
   union {
     slice_t slice;
-    span_slice_t span;
+    view_slice_t view;
     ptrdiff_t i;
     double f;
     byte other[16];
@@ -140,6 +140,7 @@ typedef struct _str_arg_t {
   String:             _sarg_str,        \
   slice_t*:           _sarg_slice_ptr,  \
   const slice_t*:     _sarg_slice_ptr,  \
+  view_slice_t:       _sarg_view,       \
   span_slice_t:       _sarg_span,       \
   Array_slice:        _sarg_array,      \
   char*:              _sarg_c_str,      \
@@ -385,7 +386,7 @@ bool    str_is_null_or_empty(const String str);
 //
 // \param delims - delimiters to search for. Can be string types (String, char*,
 //    slice_t), single chars ('x'), or slice containers (Array_slice,
-//    span_slice_t).
+//    span_slice_t, view_slice_t).
 //
 // \returns a result type containing the left/right pair and found delimiter.
 #define str_partition(str, ...)                     \
