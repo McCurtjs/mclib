@@ -92,8 +92,8 @@
   </Type>
 
   <Type Name="slice_t">
-    <DisplayString Condition="size == 0">slice_t: length = 0 &lt;empty&gt;</DisplayString>
-    <DisplayString>slice_t: length = {size} {begin,[size]}</DisplayString>
+    <DisplayString Condition="size == 0">slice &lt;empty&gt;</DisplayString>
+    <DisplayString>slice[{size}] {begin,[size]}</DisplayString>
     <Expand HideRawView="true">
       <Item Name="Value">begin,[size]</Item>
       <Item Name="Length">size</Item>
@@ -118,9 +118,11 @@
     </Expand>
   </Type>
 
-  <Type Name="span_t">
+  <Type Name="view_t">
+    <AlternativeType Name="span_t"/>
+    <AlternativeType Name="view_byte_t"/>
     <AlternativeType Name="span_byte_t"/>
-    <DisplayString> size_bytes = {(char*)end - (char*)begin}</DisplayString>
+    <DisplayString>span&lt;byte&gt;[{(char*)end - (char*)begin}]</DisplayString>
     <Expand HideRawView="true">
       <Item Name="Bytes">(char*)end - (char*)begin</Item>
       <ArrayItems>
@@ -130,14 +132,80 @@
     </Expand>
   </Type>
 
-  <Type Name="span_slice_t">
-    <DisplayString> size = {(slice_t*)end - (slice_t*)begin}, bytes = {(char*)end - (char*)begin}</DisplayString>
+  <Type Name="view_slice_t">
+    <AlternativeType Name="span_slice_t"/>
+    <DisplayString>span&lt;slice&gt;[{(slice_t*)end - (slice_t*)begin}]</DisplayString>
     <Expand HideRawView="true">
       <Item Name="Size">(slice_t*)end - (slice_t*)begin</Item>
-      <Item Name="Bytes">(char*)end - (char*)begin</Item>
       <ArrayItems>
         <Size>(slice_t*)end - (slice_t*)begin</Size>
         <ValuePointer>(slice_t*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_boolean_t">
+    <DisplayString>span&lt;bool&gt;[{(bool*)end - (bool*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(bool*)end - (bool*)begin</Item>
+      <ArrayItems>
+        <Size>(bool*)end - (bool*)begin</Size>
+        <ValuePointer>(bool*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_int_t">
+    <DisplayString>span&lt;int&gt;[{(int32_t*)end - (int32_t*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(int32_t*)end - (int32_t*)begin</Item>
+      <ArrayItems>
+        <Size>(int32_t*)end - (int32_t*)begin</Size>
+        <ValuePointer>(int32_t*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_int64_t">
+    <DisplayString>span&lt;long&gt;[{(int64_t*)end - (int64_t*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(int64_t*)end - (int64_t*)begin</Item>
+      <ArrayItems>
+        <Size>(int64_t*)end - (int64_t*)begin</Size>
+        <ValuePointer>(int64_t*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_float_t">
+    <DisplayString>span&lt;float&gt;[{(float*)end - (float*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(float*)end - (float*)begin</Item>
+      <ArrayItems>
+        <Size>(float*)end - (float*)begin</Size>
+        <ValuePointer>(float*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_double_t">
+    <DisplayString>span&lt;double&gt;[{(double*)end - (double*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(double*)end - (double*)begin</Item>
+      <ArrayItems>
+        <Size>(double*)end - (double*)begin</Size>
+        <ValuePointer>(double*)begin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="view_dview_t">
+    <DisplayString>span&lt;DataView&gt;[{(dview_t*)end - (dview_t*)begin}]</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="Size">(dview_t*)end - (dview_t*)begin</Item>
+      <ArrayItems>
+        <Size>(dview_t*)end - (dview_t*)begin</Size>
+        <ValuePointer>(dview_t*)begin</ValuePointer>
       </ArrayItems>
     </Expand>
   </Type>

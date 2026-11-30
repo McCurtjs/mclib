@@ -55,7 +55,9 @@ target_sources(McLib PRIVATE
   include/utility.h
   include/vec.h
   include/view.h
+  include/view_bool.h
   include/view_byte.h
+  include/view_double.h
   include/view_float.h
   include/view_int32.h
   include/view_int64.h

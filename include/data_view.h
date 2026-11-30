@@ -93,7 +93,7 @@ typedef enum dnode_output_opts_t {
 typedef struct dview_t dview_t;
 typedef struct dview_value_t dview_value_t;
 typedef struct dview_member_t dview_member_t;
-typedef struct dview_t  const* DataView;
+typedef struct dview_t const* DataView;
 
 typedef struct dview_object_t {
   index_t               CONST size;
@@ -152,6 +152,17 @@ typedef struct dview_value_t {
     CONST slice_t*            value_str;
   };
 } dview_value_t;
+
+#define con_type dview_t
+#define con_prefix dview
+#include "view.h"
+#undef con_prefix
+#undef con_type
+
+#include "view_bool.h"
+#include "view_int64.h"
+#include "view_double.h"
+#include "view_slice.h"
 
 bool    dview_read_value(DataView, slice_t path, dview_value_t* out);
 
@@ -218,6 +229,73 @@ static inline DataView dview_ref_node(DataView node, slice_t path) {
     return value.node;
   }
   return NULL;
+}
+
+static inline view_boolean_t dview_ref_bools(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+    && value.type == DN_ARRAY && value.node->array.elem_type == DN_BOOL
+    ) {
+    return view_boolean(value.node->array.bools, value.node->array.size);
+  }
+  return view_boolean_cast(view_empty);
+}
+
+static inline view_int64_t dview_ref_ints(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+  && value.type == DN_ARRAY && value.node->array.elem_type == DN_INT
+  ) {
+    return view_int64(value.node->array.ints, value.node->array.size);
+  }
+  return view_int64_cast(view_empty);
+}
+
+static inline view_double_t dview_ref_floats(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+  && value.type == DN_ARRAY && value.node->array.elem_type == DN_FLOAT
+  ) {
+    return view_double(value.node->array.floats, value.node->array.size);
+  }
+  return view_double_cast(view_empty);
+}
+
+static inline view_slice_t dview_ref_strs(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+  && value.type == DN_ARRAY && value.node->array.elem_type == DN_STRING
+  ) {
+    return view_slice(value.node->array.strings, value.node->array.size);
+  }
+  return view_slice_cast(view_empty);
+}
+
+static inline view_dview_t dview_ref_objects(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+  && value.type == DN_ARRAY && value.node->array.elem_type == DN_OBJECT
+  ) {
+    return view_dview(value.node->array.nodes, value.node->array.size);
+  }
+  return view_dview_cast(view_empty);
+}
+
+static inline view_dview_t dview_ref_arrays(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value)
+  && value.type == DN_ARRAY && value.node->array.elem_type == DN_ARRAY
+  ) {
+    return view_dview(value.node->array.nodes, value.node->array.size);
+  }
+  return view_dview_cast(view_empty);
+}
+
+static inline view_dview_t dview_ref_nodes(DataView node, slice_t path) {
+  dview_value_t value;
+  if (dview_read_value(node, path, &value) && value.type == DN_ARRAY)
+    return view_dview(value.node->array.nodes, value.node->array.size);
+  return view_dview_cast(view_empty);
 }
 
 static inline bool dview_get_or_default_bool(

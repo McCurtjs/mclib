@@ -34,6 +34,14 @@ int compare_float_vptr(const void* p_lhs, const void* p_rhs) {
   return (lhs > rhs) - (lhs < rhs);
 }
 
+int compare_double_vptr(const void* p_lhs, const void* p_rhs) {
+  double lhs = *(const double*)p_lhs;
+  double rhs = *(const double*)p_rhs;
+  if (isnan(lhs)) return isnan(rhs) ? 0 : 1;
+  if (isnan(rhs)) return -1;
+  return (lhs > rhs) - (lhs < rhs);
+}
+
 int compare_int32_vptr(const void* p_lhs, const void* p_rhs) {
   float lhs = *(const int32_t*)p_lhs;
   float rhs = *(const int32_t*)p_rhs;
