@@ -43,5 +43,8 @@ static inline slice_t span_byte_to_slice(span_byte_t span) {
   return view_to_slice(span.view.base);
 }
 
+// \brief Copies the contents of a slice into an array of bytes
+slice_t slice_copy_to(slice_t str, span_byte_t dst, index_t* _pos);
+
 # endif
 #endif

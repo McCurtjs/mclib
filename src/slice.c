@@ -1028,6 +1028,29 @@ view_byte_t slice_to_view(slice_t slice) {
   };
 }
 
+slice_t slice_copy_to(slice_t str, span_byte_t dst, index_t* _pos) {
+  assert(slice_is_valid(str));
+  slice_t ret = slice_empty;
+
+  index_t pos = 0;
+  if (_pos) pos = *_pos;
+
+  index_t span_size = span_byte_size(dst);
+
+  if (pos >= 0 && pos < span_size) {
+    index_t to_copy = MIN(span_size - pos, str.size);
+    memcpy(dst.begin + pos, str.begin, (size_t)to_copy);
+
+    ret = (slice_t) { .begin = dst.begin + pos, .size = to_copy };
+  }
+  else {
+    pos = span_size;
+  }
+
+  if (_pos) *_pos = pos;
+  return ret;
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 // Void* variants for generic callbacks
 ////////////////////////////////////////////////////////////////////////////////

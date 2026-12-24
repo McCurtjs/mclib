@@ -7,3 +7,11 @@
   - use "node.arr.length()" syntax?
   - specific `dview_get_array_size(a, S("node.arr"))` function?
     - return 0 when not present or have some other return value?
+
+# Math
+- move geometric functions to separate "geo.h" instead of inline with "vec.h"
+  - same convention, but use 'g' prefix?
+    - g2line_line, g3ray_plane, etc
+  - use "vX" functions the same (with raw base types) and have "gX" functions use structs?
+    - adding types like "g2line_t { vec2 origin, dir; }" or "g3plane_t { vec3 origin, norm; }"
+    - geometric types could probably be entirely inlined, especailly if "vX" functions are kept
