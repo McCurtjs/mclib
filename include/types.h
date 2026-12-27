@@ -66,8 +66,9 @@ typedef          long ptrdiff_t;
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef uint32_t  uint;
 typedef uint8_t   byte;
+typedef uint32_t  uint;
+typedef uint16_t  ushort;
 typedef size_t    hash_t;
 typedef ptrdiff_t index_t;
 
