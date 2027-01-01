@@ -260,6 +260,17 @@ static int _con_cmp(const void* lhs, const void* rhs) {
 # undef _con_cmp_sized
 #endif
 
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#endif
+
+static _view_type _prefix(_empty) = { .begin = NULL, .end = NULL };
+
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
+
 ////////////////////////////////////////////////////////////////////////////////
 
 static inline _view_type _prefix(_build)
